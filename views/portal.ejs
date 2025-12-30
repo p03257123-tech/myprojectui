@@ -1,0 +1,130 @@
+<%- include("layout", { body: ` <h2>User Portal</h2>
+
+    ${error ? `<div class='alert alert-error'>${error}</div>` : ""}
+    ${success ? `<div class='alert alert-success'>${success}</div>` : ""}
+
+    <p>Your roles: ${(roles || []).join(", ") || "none"}</p>
+
+    ${
+    (roles || []).some(r => ["ADMIN", "ACCOUNTANT"].includes(r))
+    ? `
+    <h3>Bank Rules (ADMIN/ACCOUNTANT)</h3>
+    <form method="post" action="/portal/bank/rules">
+        <label>Pattern</label><br>
+        <input name="pattern" placeholder="STARBUCKS"><br>
+        <label>Account Code</label><br>
+        <input name="accountCode" placeholder="6050"><br>
+        <button type="submit">Create Bank Rule</button>
+    </form>
+    `
+    : ""
+    }
+
+    ${
+    (roles || []).some(r => ["ADMIN", "BURSAR", "ACCOUNTANT"].includes(r))
+    ? `
+    <hr>
+    ${
+    (roles || []).some(r => ["ADMIN", "BURSAR", "ACCOUNTANT"].includes(r))
+    ? `
+    <hr>
+    <h3>Post Journal Entry</h3>
+    <form method="post" action="/portal/journal-entries">
+        <label>Date</label><br>
+        <input type="date" name="date" required><br>
+
+        <label>Memo (optional)</label><br>
+        <input type="text" name="memo" placeholder="Description of the entry"><br>
+
+        <h4>Lines</h4>
+        <table id="portal-journal-lines" border="1" cellpadding="4">
+            <thead>
+                <tr>
+                    <th>Account Code</th>
+                    <th>Debit</th>
+                    <th>Credit</th>
+                    <th>Remove</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><input name="lineAccountCode[]" placeholder="1000" required></td>
+                    <td><input name="lineDebit[]" placeholder="0.00"></td>
+                    <td><input name="lineCredit[]" placeholder="0.00"></td>
+                    <td><button type="button" onclick="portalRemoveLine(this)">X</button></td>
+                </tr>
+            </tbody>
+        </table>
+        <button type="button" onclick="addPortalLine()">Add Line</button><br><br>
+
+        <button type="submit">Post Journal Entry</button>
+    </form>
+
+    <script>
+        function addPortalLine() {
+            var table = document.getElementById("portal-journal-lines").getElementsByTagName("tbody")[0];
+            var row = table.insertRow();
+            var cell1 = row.insertCell(0);
+            var cell2 = row.insertCell(1);
+            var cell3 = row.insertCell(2);
+            var cell4 = row.insertCell(3);
+
+            cell1.innerHTML = '<input name="lineAccountCode[]" placeholder="1000" required>';
+            cell2.innerHTML = '<input name="lineDebit[]" placeholder="0.00">';
+            cell3.innerHTML = '<input name="lineCredit[]" placeholder="0.00">';
+            cell4.innerHTML = '<button type="button" onclick="portalRemoveLine(this)">X</button>';
+        }
+
+        function portalRemoveLine(btn) {
+            var row = btn.closest("tr");
+            var tbody = row.parentNode;
+            if (tbody.rows.length > 1) {
+                tbody.removeChild(row);
+            } else {
+                var inputs = row.getElementsByTagName("input");
+                for (var i = 0; i < inputs.length; i++) {
+                    inputs[i].value = "";
+                }
+            }
+        }
+    </script>
+    `
+    : ""
+    }
+
+    <hr>
+
+    ${
+    (roles || []).some(r => ["ADMIN", "BURSAR", "ACCOUNTANT", "AUDITOR"].includes(r))
+    ? `
+    <h3>Bank Suggestions</h3>
+    <form method="post" action="/portal/bank/suggestions/refresh">
+        <button type="submit">Refresh</button>
+    </form>
+
+    ${
+    (suggestions && suggestions.length)
+    ? `
+    <table>
+        <tr>
+            <th>Bank Tx ID</th>
+            <th>Suggested Account</th>
+            <th>Amount</th>
+        </tr>
+        ${
+        suggestions.map(s => `
+        <tr>
+            <td>${s.bankTxId}</td>
+            <td>${s.suggestedAccountCode}</td>
+            <td>${s.amount}</td>
+        </tr>
+        `).join("")
+        }
+    </table>
+    `
+    : "<p>No suggestions yet.</p>"
+    }
+    `
+    : "<p>No bank features available for your role yet.</p>"
+    }
+    ` }) %>

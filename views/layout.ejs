@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>WGCCI Accounting</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f3f4f6;
+            margin: 0
+        }
+
+        header {
+            background: #111827;
+            color: white;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 20px auto;
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .alert {
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #065f46;
+        }
+
+        input,
+        button {
+            padding: 6px;
+            margin: 4px 0
+        }
+
+        button {
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div>WGCCI Accounting UI</div>
+        <% if (isAuthenticated) { %>
+            <form method="post" action="/logout">
+                <button>Logout (<%= userEmail %>)</button>
+            </form>
+            <% } %>
+    </header>
+    <main>
+        <%- body %>
+    </main>
+</body>
+
+</html>

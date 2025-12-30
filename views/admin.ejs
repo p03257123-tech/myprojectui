@@ -1,0 +1,142 @@
+<%- include("layout", { body: ` <h2>Admin Dashboard</h2>
+
+    ${error ? `<div class='alert alert-error'>${error}</div>` : ""}
+    ${success ? `<div class='alert alert-success'>${success}</div>` : ""}
+
+    <h3>Create Organization</h3>
+    <form method="post" action="/admin/organizations">
+        <label>Name</label><br>
+        <input name="name" placeholder="WGCCI"><br>
+        <label>Base Currency</label><br>
+        <input name="baseCurrency" placeholder="USD" value="USD"><br>
+        <button type="submit">Create Organization</button>
+    </form>
+
+    <hr>
+
+    <h3>Create Account</h3>
+    <form method="post" action="/admin/accounts">
+        <label>Code</label><br>
+        <input name="code" placeholder="1000"><br>
+        <label>Name</label><br>
+        <input name="name" placeholder="Cash"><br>
+        <label>Type</label><br>
+        <select name="type">
+            <option value="ASSET">ASSET</option>
+            <option value="LIABILITY">LIABILITY</option>
+            <option value="EQUITY">EQUITY</option>
+            <option value="REVENUE">REVENUE</option>
+            <option value="EXPENSE">EXPENSE</option>
+        </select><br>
+        <label>Currency (optional)</label><br>
+        <input name="currency" placeholder="USD"><br>
+        <button type="submit">Create Account</button>
+    </form>
+
+    <hr>
+
+    <h3>Create User</h3>
+    <form method="post" action="/admin/users">
+        <label>Org Id (leave blank to use your org)</label><br>
+        <input name="orgId" value=""><br>
+        <label>Email</label><br>
+        <input type="email" name="email" placeholder="user@example.com"><br>
+        <label>Password</label><br>
+        <input type="password" name="password"><br>
+        <label>Roles (comma separated, e.g. ADMIN,ACCOUNTANT)</label><br>
+        <input name="roles" placeholder="ADMIN,ACCOUNTANT"><br>
+        <button type="submit">Create User</button>
+    </form>
+
+    <hr>
+
+    <hr>
+
+    <hr>
+
+    <h3>Post Journal Entry (Admin)</h3>
+    <form method="post" action="/admin/journal-entries">
+        <label>Date</label><br>
+        <input type="date" name="date" required><br>
+
+        <label>Memo (optional)</label><br>
+        <input type="text" name="memo" placeholder="Description of the entry"><br>
+
+        <h4>Lines</h4>
+        <table id="admin-journal-lines" border="1" cellpadding="4">
+            <thead>
+                <tr>
+                    <th>Account Code</th>
+                    <th>Debit</th>
+                    <th>Credit</th>
+                    <th>Remove</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><input name="lineAccountCode[]" placeholder="1000" required></td>
+                    <td><input name="lineDebit[]" placeholder="0.00"></td>
+                    <td><input name="lineCredit[]" placeholder="0.00"></td>
+                    <td><button type="button" onclick="removeLine(this)">X</button></td>
+                </tr>
+            </tbody>
+        </table>
+        <button type="button" onclick="addAdminLine()">Add Line</button><br><br>
+
+        <button type="submit">Post Journal Entry</button>
+    </form>
+
+    <script>
+        function addAdminLine() {
+            var table = document.getElementById("admin-journal-lines").getElementsByTagName("tbody")[0];
+            var row = table.insertRow();
+            var cell1 = row.insertCell(0);
+            var cell2 = row.insertCell(1);
+            var cell3 = row.insertCell(2);
+            var cell4 = row.insertCell(3);
+
+            cell1.innerHTML = '<input name="lineAccountCode[]" placeholder="1000" required>';
+            cell2.innerHTML = '<input name="lineDebit[]" placeholder="0.00">';
+            cell3.innerHTML = '<input name="lineCredit[]" placeholder="0.00">';
+            cell4.innerHTML = '<button type="button" onclick="removeLine(this)">X</button>';
+        }
+
+        function removeLine(btn) {
+            var row = btn.closest("tr");
+            var tbody = row.parentNode;
+            if (tbody.rows.length > 1) {
+                tbody.removeChild(row);
+            } else {
+                // clear the only remaining row instead of deleting it
+                var inputs = row.getElementsByTagName("input");
+                for (var i = 0; i < inputs.length; i++) {
+                    inputs[i].value = "";
+                }
+            }
+        }
+    </script>
+
+
+    <hr>
+
+    <h3>Admin API Caller</h3>
+    <p>Call any backend API path. Response will be raw JSON in the browser.</p>
+    <form method="post" action="/admin/api-call" target="_blank">
+        <label>Method</label><br>
+        <select name="method">
+            <option>GET</option>
+            <option>POST</option>
+            <option>PUT</option>
+            <option>DELETE</option>
+            <option>PATCH</option>
+        </select><br>
+
+        <label>Path (relative to API base, e.g. /accounts)</label><br>
+        <input name="path" placeholder="/accounts"><br>
+
+        <label>JSON Body (for POST/PUT/PATCH)</label><br>
+        <textarea name="body" rows="6" cols="60" placeholder='{"example":"value"}'></textarea><br>
+
+        <button type="submit">Send</button>
+    </form>
+    ` }) %>

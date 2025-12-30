@@ -1,0 +1,42 @@
+<%- include("layout", { body: ` <h2>Dashboard</h2>
+
+    ${error ? `<div class='alert alert-error'>${error}</div>` : ""}
+    ${success ? `<div class='alert alert-success'>${success}</div>` : ""}
+
+    <h3>Create Bank Rule</h3>
+
+    <form method="post" action="/bank/rules">
+        <label>Pattern</label><br>
+        <input name="pattern" placeholder="STARBUCKS" required><br>
+
+        <label>Account Code</label><br>
+        <input name="accountCode" placeholder="6050" required><br>
+
+        <button type="submit">Save Rule</button>
+    </form>
+
+    <h3>Bank Suggestions</h3>
+
+    <form method="post" action="/bank/suggestions/refresh">
+        <button>Refresh</button>
+    </form>
+
+    ${(suggestions && suggestions.length)
+    ? `
+    <table border="1" cellpadding="6">
+        <tr>
+            <th>ID</th>
+            <th>Account</th>
+            <th>Amount</th>
+        </tr>
+        ${suggestions.map(s => `
+        <tr>
+            <td>${s.bankTxId}</td>
+            <td>${s.suggestedAccountCode}</td>
+            <td>${s.amount}</td>
+        </tr>
+        `).join("")}
+    </table>
+    `
+    : `<p>No suggestions yet.</p>`}
+    ` }) %>
